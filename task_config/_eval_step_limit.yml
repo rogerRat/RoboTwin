@@ -134,3 +134,39 @@ place_cans_plasticbox_left_cen_arm_top_cam: 800
 place_dual_shoes_left_cen_arm_top_cam: 600
 stack_blocks_two_left_cen_arm_top_cam: 800
 stack_bowls_two_left_cen_arm_top_cam: 900
+
+click_bell_left_oppo_cam: 400
+
+click_bell_left_cen_arm_near_side_cam: 400
+
+click_bell_left_cen_arm_top_cam: 400
+
+click_bell_left_cen_arm_right_wide_cam: 400
+
+click_bell_left_cen_arm_front_cam: 400
+
+click_bell_left_cen_arm_side_cam: 400
+
+click_alarmclock_left_oppo_cam: 400
+
+click_alarmclock_left_cen_arm_near_side_cam: 400
+
+click_alarmclock_left_cen_arm_top_cam: 400
+
+click_alarmclock_left_cen_arm_right_wide_cam: 400
+
+click_alarmclock_left_cen_arm_front_cam: 400
+
+click_alarmclock_left_cen_arm_side_cam: 400
+
+press_stapler_left_oppo_cam: 400
+
+press_stapler_left_cen_arm_near_side_cam: 400
+
+press_stapler_left_cen_arm_top_cam: 400
+
+press_stapler_left_cen_arm_right_wide_cam: 400
+
+press_stapler_left_cen_arm_front_cam: 400
+
+press_stapler_left_cen_arm_side_cam: 400
