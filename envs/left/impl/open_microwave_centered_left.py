@@ -9,6 +9,9 @@ from ..left_task_manifests import _manifest
 
 
 class OpenMicrowaveCenteredLeft(LeftTaskBase, open_microwave):
+    # Source experts pass displacements to move(), which validates the arm.
+    # LeftTaskBase instead executes immediately and returns a boolean.
+    move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("open_microwave", [], min_success_rate=0.10)
 
     def check_success(self, *args, **kwargs):

@@ -9,6 +9,9 @@ from ..left_task_manifests import _manifest
 
 
 class StackBlocksThreeCenteredLeft(LeftTaskBase, stack_blocks_three):
+    # Source experts pass displacements to move(), which validates the arm.
+    # LeftTaskBase instead executes immediately and returns a boolean.
+    move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("stack_blocks_three", [], min_success_rate=0.10)
 
     def pick_and_place_block(self, block: Actor):

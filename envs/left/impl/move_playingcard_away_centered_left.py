@@ -11,6 +11,9 @@ from ..left_task_manifests import _manifest
 
 
 class MovePlayingcardAwayCenteredLeft(LeftTaskBase, move_playingcard_away):
+    # Source experts pass displacements to move(), which validates the arm.
+    # LeftTaskBase instead executes immediately and returns a boolean.
+    move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("move_playingcard_away", [], min_success_rate=0.10)
 
     def play_once(self):

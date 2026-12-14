@@ -1,11 +1,15 @@
 """Centered static contact task. Keep the source contact test and model IDs."""
 from ...press_stapler import press_stapler
+from ..._base_task import Base_Task
 from ...utils import *
 from ..left_task_base import LeftTaskBase
 from ..left_task_manifests import _manifest, _spec
 
 
 class PressStaplerLeftImpl(LeftTaskBase, press_stapler):
+    # Source experts pass displacements to move(), which validates the arm.
+    # LeftTaskBase instead executes immediately and returns a boolean.
+    move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("press_stapler", [
         _spec("stapler", (-0.20, 0.20), (-0.15, 0.15), (0, 0), 0.10,
               True, (0.5, 0.5, 0.5, 0.5))
