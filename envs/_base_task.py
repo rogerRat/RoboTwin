@@ -39,6 +39,9 @@ class Base_Task(gym.Env):
         pass
 
     # =========================================================== Init Task Env ===========================================================
+    def _load_scene_actors(self):
+        self.load_actors()
+
     def _init_task_env_(self, table_xy_bias=[0, 0], table_height_bias=0, **kwags):
         """
         Initialization TODO
@@ -128,7 +131,7 @@ class Base_Task(gym.Env):
         self.render_freq = render_freq
 
         self.robot.set_origin_endpose()
-        self.load_actors()
+        self._load_scene_actors()
 
         if self.cluttered_table:
             self.get_cluttered_table()

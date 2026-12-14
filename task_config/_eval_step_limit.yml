@@ -170,3 +170,335 @@ press_stapler_left_cen_arm_right_wide_cam: 400
 press_stapler_left_cen_arm_front_cam: 400
 
 press_stapler_left_cen_arm_side_cam: 400
+
+adjust_bottle_left_oppo_cam: 400
+
+adjust_bottle_left_cen_arm_near_side_cam: 400
+
+adjust_bottle_left_cen_arm_top_cam: 400
+
+adjust_bottle_left_cen_arm_right_wide_cam: 400
+
+adjust_bottle_left_cen_arm_front_cam: 400
+
+adjust_bottle_left_cen_arm_side_cam: 400
+
+beat_block_hammer_left_oppo_cam: 400
+
+beat_block_hammer_left_cen_arm_near_side_cam: 400
+
+beat_block_hammer_left_cen_arm_top_cam: 400
+
+beat_block_hammer_left_cen_arm_right_wide_cam: 400
+
+beat_block_hammer_left_cen_arm_front_cam: 400
+
+beat_block_hammer_left_cen_arm_side_cam: 400
+
+hanging_mug_left_cen_arm_near_side_cam: 900
+
+hanging_mug_left_cen_arm_top_cam: 900
+
+hanging_mug_left_cen_arm_right_wide_cam: 900
+
+hanging_mug_left_cen_arm_front_cam: 900
+
+hanging_mug_left_cen_arm_side_cam: 900
+
+move_can_pot_left_oppo_cam: 400
+
+move_can_pot_left_cen_arm_near_side_cam: 400
+
+move_can_pot_left_cen_arm_top_cam: 400
+
+move_can_pot_left_cen_arm_right_wide_cam: 400
+
+move_can_pot_left_cen_arm_front_cam: 400
+
+move_can_pot_left_cen_arm_side_cam: 400
+
+move_pillbottle_pad_left_oppo_cam: 400
+
+move_pillbottle_pad_left_cen_arm_near_side_cam: 400
+
+move_pillbottle_pad_left_cen_arm_top_cam: 400
+
+move_pillbottle_pad_left_cen_arm_right_wide_cam: 400
+
+move_pillbottle_pad_left_cen_arm_front_cam: 400
+
+move_pillbottle_pad_left_cen_arm_side_cam: 400
+
+move_playingcard_away_left_oppo_cam: 400
+
+move_playingcard_away_left_cen_arm_near_side_cam: 400
+
+move_playingcard_away_left_cen_arm_top_cam: 400
+
+move_playingcard_away_left_cen_arm_right_wide_cam: 400
+
+move_playingcard_away_left_cen_arm_front_cam: 400
+
+move_playingcard_away_left_cen_arm_side_cam: 400
+
+move_stapler_pad_left_oppo_cam: 400
+
+move_stapler_pad_left_cen_arm_near_side_cam: 400
+
+move_stapler_pad_left_cen_arm_top_cam: 400
+
+move_stapler_pad_left_cen_arm_right_wide_cam: 400
+
+move_stapler_pad_left_cen_arm_front_cam: 400
+
+move_stapler_pad_left_cen_arm_side_cam: 400
+
+open_laptop_left_oppo_cam: 700
+
+open_laptop_left_cen_arm_near_side_cam: 700
+
+open_laptop_left_cen_arm_top_cam: 700
+
+open_laptop_left_cen_arm_right_wide_cam: 700
+
+open_laptop_left_cen_arm_front_cam: 700
+
+open_laptop_left_cen_arm_side_cam: 700
+
+open_microwave_left_oppo_cam: 1500
+
+open_microwave_left_cen_arm_near_side_cam: 1500
+
+open_microwave_left_cen_arm_top_cam: 1500
+
+open_microwave_left_cen_arm_right_wide_cam: 1500
+
+open_microwave_left_cen_arm_front_cam: 1500
+
+open_microwave_left_cen_arm_side_cam: 1500
+
+place_a2b_left_left_oppo_cam: 400
+
+place_a2b_left_left_cen_arm_near_side_cam: 400
+
+place_a2b_left_left_cen_arm_top_cam: 400
+
+place_a2b_left_left_cen_arm_right_wide_cam: 400
+
+place_a2b_left_left_cen_arm_front_cam: 400
+
+place_a2b_left_left_cen_arm_side_cam: 400
+
+place_a2b_right_left_oppo_cam: 400
+
+place_a2b_right_left_cen_arm_near_side_cam: 400
+
+place_a2b_right_left_cen_arm_top_cam: 400
+
+place_a2b_right_left_cen_arm_right_wide_cam: 400
+
+place_a2b_right_left_cen_arm_front_cam: 400
+
+place_a2b_right_left_cen_arm_side_cam: 400
+
+place_container_plate_left_oppo_cam: 400
+
+place_container_plate_left_cen_arm_near_side_cam: 400
+
+place_container_plate_left_cen_arm_top_cam: 400
+
+place_container_plate_left_cen_arm_right_wide_cam: 400
+
+place_container_plate_left_cen_arm_front_cam: 400
+
+place_container_plate_left_cen_arm_side_cam: 400
+
+place_empty_cup_left_oppo_cam: 500
+
+place_empty_cup_left_cen_arm_near_side_cam: 500
+
+place_empty_cup_left_cen_arm_top_cam: 500
+
+place_empty_cup_left_cen_arm_right_wide_cam: 500
+
+place_empty_cup_left_cen_arm_front_cam: 500
+
+place_empty_cup_left_cen_arm_side_cam: 500
+
+place_fan_left_oppo_cam: 400
+
+place_fan_left_cen_arm_near_side_cam: 400
+
+place_fan_left_cen_arm_top_cam: 400
+
+place_fan_left_cen_arm_right_wide_cam: 400
+
+place_fan_left_cen_arm_front_cam: 400
+
+place_fan_left_cen_arm_side_cam: 400
+
+place_mouse_pad_left_oppo_cam: 400
+
+place_mouse_pad_left_cen_arm_near_side_cam: 400
+
+place_mouse_pad_left_cen_arm_top_cam: 400
+
+place_mouse_pad_left_cen_arm_right_wide_cam: 400
+
+place_mouse_pad_left_cen_arm_front_cam: 400
+
+place_mouse_pad_left_cen_arm_side_cam: 400
+
+place_object_basket_left_oppo_cam: 700
+
+place_object_basket_left_cen_arm_near_side_cam: 700
+
+place_object_basket_left_cen_arm_top_cam: 700
+
+place_object_basket_left_cen_arm_right_wide_cam: 700
+
+place_object_basket_left_cen_arm_front_cam: 700
+
+place_object_basket_left_cen_arm_side_cam: 700
+
+place_object_scale_left_cen_arm_near_side_cam: 400
+
+place_object_scale_left_cen_arm_top_cam: 400
+
+place_object_scale_left_cen_arm_right_wide_cam: 400
+
+place_object_scale_left_cen_arm_front_cam: 400
+
+place_object_scale_left_cen_arm_side_cam: 400
+
+place_object_stand_left_oppo_cam: 400
+
+place_object_stand_left_cen_arm_near_side_cam: 400
+
+place_object_stand_left_cen_arm_top_cam: 400
+
+place_object_stand_left_cen_arm_right_wide_cam: 400
+
+place_object_stand_left_cen_arm_front_cam: 400
+
+place_object_stand_left_cen_arm_side_cam: 400
+
+place_phone_stand_left_oppo_cam: 400
+
+place_phone_stand_left_cen_arm_near_side_cam: 400
+
+place_phone_stand_left_cen_arm_top_cam: 400
+
+place_phone_stand_left_cen_arm_right_wide_cam: 400
+
+place_phone_stand_left_cen_arm_front_cam: 400
+
+place_phone_stand_left_cen_arm_side_cam: 400
+
+place_shoe_left_oppo_cam: 500
+
+place_shoe_left_cen_arm_near_side_cam: 500
+
+place_shoe_left_cen_arm_top_cam: 500
+
+place_shoe_left_cen_arm_right_wide_cam: 500
+
+place_shoe_left_cen_arm_front_cam: 500
+
+place_shoe_left_cen_arm_side_cam: 500
+
+put_object_cabinet_left_oppo_cam: 700
+
+put_object_cabinet_left_cen_arm_near_side_cam: 700
+
+put_object_cabinet_left_cen_arm_top_cam: 700
+
+put_object_cabinet_left_cen_arm_right_wide_cam: 700
+
+put_object_cabinet_left_cen_arm_front_cam: 700
+
+put_object_cabinet_left_cen_arm_side_cam: 700
+
+rotate_qrcode_left_oppo_cam: 400
+
+rotate_qrcode_left_cen_arm_near_side_cam: 400
+
+rotate_qrcode_left_cen_arm_top_cam: 400
+
+rotate_qrcode_left_cen_arm_right_wide_cam: 400
+
+rotate_qrcode_left_cen_arm_front_cam: 400
+
+rotate_qrcode_left_cen_arm_side_cam: 400
+
+shake_bottle_left_oppo_cam: 700
+
+shake_bottle_left_cen_arm_near_side_cam: 700
+
+shake_bottle_left_cen_arm_top_cam: 700
+
+shake_bottle_left_cen_arm_right_wide_cam: 700
+
+shake_bottle_left_cen_arm_front_cam: 700
+
+shake_bottle_left_cen_arm_side_cam: 700
+
+shake_bottle_horizontally_left_oppo_cam: 700
+
+shake_bottle_horizontally_left_cen_arm_near_side_cam: 700
+
+shake_bottle_horizontally_left_cen_arm_top_cam: 700
+
+shake_bottle_horizontally_left_cen_arm_right_wide_cam: 700
+
+shake_bottle_horizontally_left_cen_arm_front_cam: 700
+
+shake_bottle_horizontally_left_cen_arm_side_cam: 700
+
+stack_blocks_three_left_oppo_cam: 1200
+
+stack_blocks_three_left_cen_arm_near_side_cam: 1200
+
+stack_blocks_three_left_cen_arm_top_cam: 1200
+
+stack_blocks_three_left_cen_arm_right_wide_cam: 1200
+
+stack_blocks_three_left_cen_arm_front_cam: 1200
+
+stack_blocks_three_left_cen_arm_side_cam: 1200
+
+stack_bowls_three_left_oppo_cam: 1200
+
+stack_bowls_three_left_cen_arm_near_side_cam: 1200
+
+stack_bowls_three_left_cen_arm_top_cam: 1200
+
+stack_bowls_three_left_cen_arm_right_wide_cam: 1200
+
+stack_bowls_three_left_cen_arm_front_cam: 1200
+
+stack_bowls_three_left_cen_arm_side_cam: 1200
+
+stamp_seal_left_oppo_cam: 400
+
+stamp_seal_left_cen_arm_near_side_cam: 400
+
+stamp_seal_left_cen_arm_top_cam: 400
+
+stamp_seal_left_cen_arm_right_wide_cam: 400
+
+stamp_seal_left_cen_arm_front_cam: 400
+
+stamp_seal_left_cen_arm_side_cam: 400
+
+turn_switch_left_oppo_cam: 400
+
+turn_switch_left_cen_arm_near_side_cam: 400
+
+turn_switch_left_cen_arm_top_cam: 400
+
+turn_switch_left_cen_arm_right_wide_cam: 400
+
+turn_switch_left_cen_arm_front_cam: 400
+
+turn_switch_left_cen_arm_side_cam: 400

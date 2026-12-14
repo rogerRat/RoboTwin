@@ -269,6 +269,32 @@ class LeftTaskBase(Base_Task):
 
     # ------------------------------------------------------------------ setup
 
+    def _load_scene_actors(self):
+        """Reject overhang before settling, excluding the robot and scenery."""
+        if self.camera_variant not in CENTERED_BATCH_VARIANTS:
+            return self.load_actors()
+        system = self.scene.physx_system
+
+        def bodies():
+            return (system.rigid_dynamic_components + system.rigid_static_components
+                    + system.articulation_link_components)
+
+        existing = {body.entity.per_scene_id for body in bodies()}
+        self.load_actors()
+        center = np.asarray(self.table_xy_bias)
+        half_size = np.array([0.60, 0.35])
+        self.spawn_bounds = {}
+        for body in bodies():
+            key = body.entity.per_scene_id
+            if key in existing or not body.collision_shapes:
+                continue
+            bounds = np.asarray(body.compute_global_aabb_tight())
+            self.spawn_bounds[str(key)] = bounds.tolist()
+            if (not np.isfinite(bounds).all()
+                    or np.any(np.abs(bounds[:, :2] - center) > half_size + 1e-5)
+                    or bounds[1, 2] < 0.74 + self.table_z_bias - 0.005):
+                raise SceneInitRejectError(f"Outside table: {body.entity.name} {bounds}")
+
     def setup_demo(self, **kwargs: Any) -> None:
         """Initialize the left-arm task environment.
 
