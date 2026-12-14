@@ -170,8 +170,8 @@ CEN_ARM_SIDE_CAM = CameraSpec(
 # at (0, -0.45, 0.75); the envelope spans x(-0.20, 0.20), y(-0.15, 0.15).
 CEN_ARM_FRONT_CAM = CameraSpec(
     "cen_arm_front_cam",
-    (0.0, -0.30, 0.8),
-    (0.0, 0.866025, -0.5),
+    (0.0, -0.85, 1.23),
+    (0.0, 0.91, -0.415),
     (-1.0, 0.0, 0.0),
     head_camera_type="D435-W",
 )
