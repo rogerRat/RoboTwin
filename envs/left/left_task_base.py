@@ -492,6 +492,10 @@ class LeftTaskBase(Base_Task):
                 raise LeftArmTaskError(
                     "left-arm task expects a single (ArmTag, action-list) pair per arm"
                 )
+            if group[0] is None and group[1] == []:
+                # The source planner emits an empty action on failure.
+                self.plan_success = False
+                continue
             arm_tag = group[0]
             if isinstance(arm_tag, str):
                 arm_tag = ArmTag(arm_tag)
