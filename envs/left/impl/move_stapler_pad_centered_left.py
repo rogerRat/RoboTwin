@@ -96,4 +96,6 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         self.add_prohibit_area(self.stapler, padding=0.1)
         self.add_prohibit_area(self.pad, padding=0.15)
 
-        self.pad_pose = self.pad.get_pose().p.tolist() + [0.707, 0, 0, 0.707]
+        # The source predicate requires all four absolute quaternion components
+        # to be equal. Use a unit quaternion satisfying that predicate.
+        self.pad_pose = self.pad.get_pose().p.tolist() + [0.5, 0.5, 0.5, 0.5]
