@@ -162,12 +162,16 @@ CEN_ARM_SIDE_CAM = CameraSpec(
     head_camera_type="D435-W",
 )
 
-# Raised front view looking toward the tabletop center. The increased height
-# reduces occlusion by the left gripper in the frontal view.
+# Front view of the centred-arm batch: centred on x at (0, -0.30, 0.80),
+# aiming along +Y with a 1:1.732 vertical:horizontal ratio — arctan(1/1.732)
+# = 30 degrees of depression, forward (0, 0.866025, -0.5).  That sight-line
+# meets the 0.74 m tabletop at (0, -0.196, 0.74), just past the workspace's
+# -y edge (-0.15).  Reference geometry: the compensated left Piper base sits
+# at (0, -0.45, 0.75); the envelope spans x(-0.20, 0.20), y(-0.15, 0.15).
 CEN_ARM_FRONT_CAM = CameraSpec(
     "cen_arm_front_cam",
-    (0.0, -0.85, 1.60),
-    (0.0, 0.7193, -0.6939),
+    (0.0, -0.30, 0.8),
+    (0.0, 0.866025, -0.5),
     (-1.0, 0.0, 0.0),
     head_camera_type="D435-W",
 )
