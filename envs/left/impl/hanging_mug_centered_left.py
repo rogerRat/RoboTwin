@@ -14,19 +14,33 @@ class HangingMugCenteredLeft(LeftTaskBase, hanging_mug):
     move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("hanging_mug_centered", [], min_success_rate=0.10)
 
+    def load_actors(self):
+        # The source handover is replaced by a direct left arm transfer.
+        # Keep the source rack orientation and a graspable mug model.
+        for _ in range(128):
+            mug_pose = rand_pose(xlim=[-0.20, 0.20], ylim=[-0.15, 0.15],
+                                 qpos=[0.707, 0.707, 0, 0], rotate_rand=False)
+            rack_pose = rand_pose(xlim=[-0.15, 0.15], ylim=[-0.02, 0.15],
+                                  qpos=[-0.22, -0.22, 0.67, 0.67], rotate_rand=False)
+            if np.linalg.norm(mug_pose.p[:2] - rack_pose.p[:2]) >= 0.16:
+                break
+        else:
+            raise RuntimeError("Could not sample separated mug and rack")
+        self.mug_id = 0
+        self.mug = create_actor(self, pose=mug_pose, modelname="039_mug", convex=True, model_id=self.mug_id)
+        self.rack = create_actor(self, pose=rack_pose, modelname="040_rack", is_static=True, convex=True)
+        self.add_prohibit_area(self.mug, padding=0.1)
+        self.add_prohibit_area(self.rack, padding=0.1)
+
     def play_once(self):
-        grasp_arm_tag = ArmTag('left')
-        hang_arm_tag = ArmTag('left')
-        self.move(self.grasp_actor(self.mug, arm_tag=grasp_arm_tag, pre_grasp_dis=0.05))
-        self.move(self.move_by_displacement(arm_tag=grasp_arm_tag, z=0.08))
-        self.move(self.place_actor(self.mug, arm_tag=grasp_arm_tag, target_pose=self.middle_pos, pre_dis=0.05, dis=0.0, constrain='free'))
-        self.move(self.move_by_displacement(arm_tag=grasp_arm_tag, z=0.1))
-        self.move(self.back_to_origin(grasp_arm_tag))
-        self.move(self.grasp_actor(self.mug, arm_tag=hang_arm_tag, pre_grasp_dis=0.05))
-        self.move(self.move_by_displacement(arm_tag=hang_arm_tag, z=0.1, quat=GRASP_DIRECTION_DIC['front']))
-        target_pose = self.rack.get_functional_point(0)
-        self.move(self.place_actor(self.mug, arm_tag=hang_arm_tag, target_pose=target_pose, functional_point_id=0, constrain='align', pre_dis=0.05, dis=-0.05, pre_dis_axis='fp'))
-        self.move(self.move_by_displacement(arm_tag=hang_arm_tag, z=0.1, move_axis='arm'))
+        arm = ArmTag('left')
+        self.move(self.grasp_actor(self.mug, arm_tag=arm, pre_grasp_dis=0.05))
+        self.move(self.move_by_displacement(arm_tag=arm, z=0.08))
+        self.move(self.place_actor(self.mug, arm_tag=arm,
+                                   target_pose=self.rack.get_functional_point(0),
+                                   functional_point_id=0, constrain='align',
+                                   pre_dis=0.05, dis=-0.05, pre_dis_axis='fp'))
+        self.move(self.move_by_displacement(arm_tag=arm, z=0.1, move_axis='arm'))
         self.info['info'] = {'{A}': f'039_mug/base{self.mug_id}', '{B}': '040_rack/base0'}
         return self.info
 

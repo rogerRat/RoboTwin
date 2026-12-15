@@ -37,18 +37,14 @@ class ClickAlarmclockLeftImpl(LeftTaskBase, click_alarmclock):
     def play_once(self):
         arm_tag = ArmTag("left")
 
-        self.move((
-            ArmTag(arm_tag),
-            [
-                Action(
-                    arm_tag,
-                    "move",
-                    self.get_grasp_pose(self.alarm, pre_dis=0.1, contact_point_id=0, arm_tag=arm_tag)[:3] +
-                    [0.5, -0.5, 0.5, 0.5],
-                ),
-                Action(arm_tag, "close", target_gripper_pos=0.0),
-            ],
-        ))
+        # Retain the reachable orientation selected for the left Piper.
+        # The source orientation was fixed in the dual arm coordinate frame.
+        pose = self.get_grasp_pose(self.alarm, pre_dis=0.1, contact_point_id=0, arm_tag=arm_tag)
+        if pose is None:
+            self.plan_success = False
+            return self.info
+        self.move((arm_tag, [Action(arm_tag, "move", pose),
+                             Action(arm_tag, "close", target_gripper_pos=0.0)]))
 
         self.move(self.move_by_displacement(arm_tag, z=-0.065))
         self.check_success()
