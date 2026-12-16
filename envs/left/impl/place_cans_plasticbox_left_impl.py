@@ -326,6 +326,7 @@ class PlaceCansPlasticboxLeftImpl(LeftTaskBase):
             convex=True, model_id=self.object1_id,
         )
         self.can1.set_mass(0.05)
+        self.object1 = self.can1
         _rest_on_table(self.can1)
         self.object2_id = int(np.random.choice([0, 1, 2, 3, 5, 6]))
         self.can2 = create_actor(
@@ -333,6 +334,7 @@ class PlaceCansPlasticboxLeftImpl(LeftTaskBase):
             convex=True, model_id=self.object2_id,
         )
         self.can2.set_mass(0.05)
+        self.object2 = self.can2
         _rest_on_table(self.can2)
         self.add_prohibit_area(self.plasticbox, padding=0.1)
         self.add_prohibit_area(self.can1, padding=0.05)
