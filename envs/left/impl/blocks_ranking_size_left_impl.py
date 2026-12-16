@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from ...blocks_ranking_size import blocks_ranking_size
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
@@ -122,17 +121,32 @@ class BlocksRankingSizeLeftImpl(LeftTaskBase):
         return bool(np.linalg.norm(pose_a.p[:2] - pose_b.p[:2]) >= clearance)
 
     def _sample_ranked_targets(self) -> list[list[float]]:
-        """Sample ordered slots within the source task's common y tolerance."""
+        """Sample the three ordered target slots on one random straight line.
+
+        The line lies in the xoy plane with its angle to the x axis uniform in
+        +-15 deg, the two adjacent gaps are drawn independently from
+        ``TARGET_GAP_RANGE_M``, and the first slot is placed so the whole
+        span stays inside the blocks' initial-randomization envelope (the
+        manifest band, or the centred-wide batch envelope when that variant
+        replaced it).
+        """
         spec = self.manifest.actor_specs["block1"]
         (x_lo, x_hi), (y_lo, y_hi) = spec.workspace.x, spec.workspace.y
-        # The source requires adjacent x differences below 0.13 m and
-        # adjacent y differences below 0.03 m. Leave room for placement drift.
-        gaps = np.random.uniform(0.08, 0.105, size=2)
-        start_x = np.random.uniform(x_lo, x_hi - float(np.sum(gaps)))
-        y = np.random.uniform(y_lo, y_hi)
+        theta = np.random.uniform(-TARGET_LINE_MAX_ANGLE_RAD, TARGET_LINE_MAX_ANGLE_RAD)
+        direction = np.array([np.cos(theta), np.sin(theta)])
+        gaps = np.random.uniform(*TARGET_GAP_RANGE_M, size=2)
+        span = float(np.sum(gaps))
+        # The start interval is shifted by the span's y extent so both line
+        # endpoints stay inside the envelope whether the line tilts up or down.
+        start = np.array([
+            np.random.uniform(x_lo, x_hi - span * direction[0]),
+            np.random.uniform(y_lo - min(span * direction[1], 0.0),
+                              y_hi - max(span * direction[1], 0.0)),
+        ])
+        z = 0.74 + self.table_z_bias
         return [
-            [float(x), float(y), 0.74 + self.table_z_bias, 0.0, 1.0, 0.0, 0.0]
-            for x in (start_x, start_x + gaps[0], start_x + np.sum(gaps))
+            [float(c[0]), float(c[1]), z, 0.0, 1.0, 0.0, 0.0]
+            for c in (start, start + direction * gaps[0], start + direction * span)
         ]
 
     def patch_target_actor(self):
@@ -201,4 +215,39 @@ class BlocksRankingSizeLeftImpl(LeftTaskBase):
         return self.info
 
     def check_success(self) -> bool:
-        return blocks_ranking_size.check_success(self) and self.right_arm_stationary()
+        block1_pose = self.block1.get_pose().p
+        block2_pose = self.block2.get_pose().p
+        block3_pose = self.block3.get_pose().p
+        return (
+            self._blocks_on_ordered_line(block1_pose, block2_pose, block3_pose)
+            and self.is_left_gripper_open()
+            and self.right_arm_stationary()
+        )
+
+    @staticmethod
+    def _blocks_on_ordered_line(p1, p2, p3) -> bool:
+        """Check three blocks sit on one x-ordered line near the x axis.
+
+        The tilted target lines replace the old shared-y relation, so success
+        now means: strictly increasing x (guaranteed by the +-15 deg line
+        sampling), the middle block within one placement tolerance of the
+        end-to-end line, and each adjacent gap inside the sampled band with
+        drift slack.
+        """
+        if not (p1[0] < p2[0] < p3[0]):
+            return False
+        axis = p3[:2] - p1[:2]
+        # A line drifting past ~21.9 deg from the x axis cannot come
+        # from a +-15 deg sample plus placement noise; reject it as a
+        # failure.
+        if abs(axis[1]) > TARGET_LINE_REJECT_SLOPE * abs(axis[0]):
+            return False
+        axis_len = np.linalg.norm(axis)
+        perp = abs(axis[0] * (p2[1] - p1[1]) - axis[1] * (p2[0] - p1[0])) / axis_len
+        gaps_ok = all(
+            TARGET_GAP_RANGE_M[0] - 0.04
+            <= float(np.linalg.norm(b[:2] - a[:2]))
+            <= TARGET_GAP_RANGE_M[1] + 0.06
+            for a, b in ((p1, p2), (p2, p3))
+        )
+        return bool(perp < 0.03 and gaps_ok)
