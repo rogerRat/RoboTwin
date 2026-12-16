@@ -392,7 +392,8 @@ def get_align_matrix(v1: np.ndarray, v2: np.ndarray) -> np.ndarray:
     v1 = v1 / np.linalg.norm(v1)
     v2 = v2 / np.linalg.norm(v2)
     axis = np.cross(v1, v2)
-    angle = np.arccos(np.dot(v1, v2))
+    dot = np.clip(np.dot(v1, v2), -1.0, 1.0)
+    angle = np.arccos(dot)
 
     if np.linalg.norm(axis) < 1e-6:
         return np.eye(3)
