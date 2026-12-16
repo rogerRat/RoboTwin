@@ -7,7 +7,7 @@ from ..._GLOBAL_CONFIGS import *
 from copy import deepcopy
 from ...move_stapler_pad import move_stapler_pad
 from ..left_task_base import LeftTaskBase
-from ..left_task_manifests import _manifest
+from ..left_task_manifests import CENTERED_WIDE_WORKSPACE, _manifest
 
 
 class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
@@ -28,17 +28,19 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         return super().check_success(*args, **kwargs) and self.right_arm_stationary()
 
     def load_actors(self):
+        x_lo, x_hi = CENTERED_WIDE_WORKSPACE.x
+        y_range = list(CENTERED_WIDE_WORKSPACE.y)
         rand_pos = rand_pose(
-            xlim=[-0.25, 0.25],
-            ylim=[-0.15, 0.15],
+            xlim=[x_lo, x_hi],
+            ylim=y_range,
             qpos=[0.5, 0.5, 0.5, 0.5],
             rotate_rand=True,
             rotate_lim=[0, 3.14, 0],
         )
         while abs(rand_pos.p[0]) < 0.05:
             rand_pos = rand_pose(
-                xlim=[-0.25, 0.25],
-                ylim=[-0.15, 0.15],
+                xlim=[x_lo, x_hi],
+                ylim=y_range,
                 qpos=[0.5, 0.5, 0.5, 0.5],
                 rotate_rand=True,
                 rotate_lim=[0, 3.14, 0],
@@ -53,19 +55,19 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         )
 
         if rand_pos.p[0] > 0:
-            xlim = [0.05, 0.25]
+            xlim = [0.05, x_hi]
         else:
-            xlim = [-0.25, -0.05]
+            xlim = [x_lo, -0.05]
         target_rand_pose = rand_pose(
             xlim=xlim,
-            ylim=[-0.15, 0.15],
+            ylim=y_range,
             qpos=[1, 0, 0, 0],
             rotate_rand=False,
         )
         while (np.sqrt((target_rand_pose.p[0] - rand_pos.p[0])**2 + (target_rand_pose.p[1] - rand_pos.p[1])**2) < 0.1):
             target_rand_pose = rand_pose(
                 xlim=xlim,
-                ylim=[-0.15, 0.15],
+                ylim=y_range,
                 qpos=[1, 0, 0, 0],
                 rotate_rand=False,
             )
