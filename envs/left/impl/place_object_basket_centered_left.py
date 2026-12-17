@@ -5,7 +5,7 @@ import sapien
 import math
 from ...place_object_basket import place_object_basket
 from ..left_task_base import LeftTaskBase
-from ..left_task_manifests import _manifest
+from ..left_task_manifests import CENTERED_WIDE_WORKSPACE, _manifest
 
 
 class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
@@ -21,12 +21,27 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
         toycar_dict = {'081_playingcards': [0, 1, 2], '057_toycar': [0, 1, 2, 3, 4, 5]}
         self.object_name = ['081_playingcards', '057_toycar'][np.random.randint(0, 2)]
         self.object_id = toycar_dict[self.object_name][np.random.randint(0, len(toycar_dict[self.object_name]))]
-        if self.arm_tag == 'left':
-            self.basket = rand_create_actor(scene=self, modelname=self.basket_name, model_id=self.basket_id, xlim=[0.02, 0.02], ylim=[-0.08, -0.05], qpos=[0.5, 0.5, 0.5, 0.5], convex=True)
-            self.object = rand_create_actor(scene=self, modelname=self.object_name, model_id=self.object_id, xlim=[-0.25, -0.2], ylim=[-0.1, 0.1], rotate_rand=True, rotate_lim=[0, np.pi / 6, 0], qpos=[0.707225, 0.706849, -0.0100455, -0.00982061], convex=True)
+        x_min, x_max = CENTERED_WIDE_WORKSPACE.x
+        object_side = int(np.random.choice([-1, 1]))
+        if object_side < 0:
+            object_x = [x_min, x_min + 0.03]
+            basket_x = [0.0, 0.04]
         else:
-            self.basket = rand_create_actor(scene=self, modelname=self.basket_name, model_id=self.basket_id, xlim=[-0.02, -0.02], ylim=[-0.08, -0.05], qpos=[0.5, 0.5, 0.5, 0.5], convex=True)
-            self.object = rand_create_actor(scene=self, modelname=self.object_name, model_id=self.object_id, xlim=[0.2, 0.25], ylim=[-0.1, 0.1], rotate_rand=True, rotate_lim=[0, np.pi / 6, 0], qpos=[0.707225, 0.706849, -0.0100455, -0.00982061], convex=True)
+            object_x = [x_max - 0.03, x_max]
+            basket_x = [-0.04, 0.0]
+        self.object_side = object_side
+        self.basket = rand_create_actor(
+            scene=self, modelname=self.basket_name, model_id=self.basket_id,
+            xlim=basket_x, ylim=[-0.08, -0.05],
+            qpos=[0.5, 0.5, 0.5, 0.5], convex=True,
+        )
+        self.object = rand_create_actor(
+            scene=self, modelname=self.object_name, model_id=self.object_id,
+            xlim=object_x, ylim=[-0.1, 0.1], rotate_rand=True,
+            rotate_lim=[0, np.pi / 6, 0],
+            qpos=[0.707225, 0.706849, -0.0100455, -0.00982061],
+            convex=True,
+        )
         self.basket.set_mass(0.5)
         self.object.set_mass(0.01)
         self.object_start_height = self.object.get_pose().p[2]
