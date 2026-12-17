@@ -5,7 +5,7 @@ import math
 import sapien
 from ...place_shoe import place_shoe
 from ..left_task_base import LeftTaskBase
-from ..left_task_manifests import _manifest
+from ..left_task_manifests import CENTERED_WIDE_WORKSPACE, _manifest
 
 
 class PlaceShoeCenteredLeft(LeftTaskBase, place_shoe):
@@ -13,6 +13,56 @@ class PlaceShoeCenteredLeft(LeftTaskBase, place_shoe):
     # LeftTaskBase instead executes immediately and returns a boolean.
     move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("place_shoe", [], min_success_rate=0.10)
+
+    def load_actors(self):
+        self.target_block = create_box(
+            scene=self,
+            pose=sapien.Pose([0, -0.08, 0.74], [1, 0, 0, 0]),
+            half_size=(0.13, 0.05, 0.0005),
+            color=(0, 0, 1),
+            is_static=True,
+            name="box",
+        )
+        self.target_block.config["functional_matrix"] = [[
+            [0.0, -1.0, 0.0, 0.0],
+            [-1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, -1.0, 0],
+            [0.0, 0.0, 0.0, 1.0],
+        ], [
+            [0.0, -1.0, 0.0, 0.0],
+            [-1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, -1.0, 0],
+            [0.0, 0.0, 0.0, 1.0],
+        ]]
+        x_range = list(CENTERED_WIDE_WORKSPACE.x)
+        y_range = list(CENTERED_WIDE_WORKSPACE.y)
+        shoes_pose = rand_pose(
+            xlim=x_range,
+            ylim=y_range,
+            ylim_prop=True,
+            rotate_rand=True,
+            rotate_lim=[0, 3.14, 0],
+            qpos=[0.707, 0.707, 0, 0],
+        )
+        while np.sum(pow(shoes_pose.get_p()[:2] - np.zeros(2), 2)) < 0.0225:
+            shoes_pose = rand_pose(
+                xlim=x_range,
+                ylim=y_range,
+                ylim_prop=True,
+                rotate_rand=True,
+                rotate_lim=[0, 3.14, 0],
+                qpos=[0.707, 0.707, 0, 0],
+            )
+        self.shoe_id = np.random.choice([i for i in range(10)])
+        self.shoe = create_actor(
+            scene=self,
+            pose=shoes_pose,
+            modelname="041_shoe",
+            convex=True,
+            model_id=self.shoe_id,
+        )
+        self.prohibited_area.append([-0.2, -0.15, 0.2, -0.01])
+        self.add_prohibit_area(self.shoe, padding=0.1)
 
     def play_once(self):
         shoe_pose = self.shoe.get_pose().p

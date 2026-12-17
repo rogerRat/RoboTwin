@@ -5,7 +5,7 @@ import sapien
 import math
 from ...stack_bowls_three import stack_bowls_three
 from ..left_task_base import LeftTaskBase
-from ..left_task_manifests import _manifest
+from ..left_task_manifests import CENTERED_WIDE_WORKSPACE, _manifest
 
 
 class StackBowlsThreeCenteredLeft(LeftTaskBase, stack_bowls_three):
@@ -31,7 +31,7 @@ class StackBowlsThreeCenteredLeft(LeftTaskBase, stack_bowls_three):
         bowl_pose_lst = []
         for i in range(3):
             bowl_pose = rand_pose(
-                xlim=[-0.3, 0.3],
+                xlim=list(CENTERED_WIDE_WORKSPACE.x),
                 ylim=[-0.15, 0.15],
                 qpos=[0.5, 0.5, 0.5, 0.5],
                 ylim_prop=True,
@@ -47,7 +47,7 @@ class StackBowlsThreeCenteredLeft(LeftTaskBase, stack_bowls_three):
             while (abs(bowl_pose.p[0]) < 0.09 or np.sum(pow(bowl_pose.p[:2] - np.array([0, -0.1]), 2)) < 0.0169
                    or not check_bowl_pose(bowl_pose)):
                 bowl_pose = rand_pose(
-                    xlim=[-0.3, 0.3],
+                    xlim=list(CENTERED_WIDE_WORKSPACE.x),
                     ylim=[-0.15, 0.15],
                     qpos=[0.5, 0.5, 0.5, 0.5],
                     ylim_prop=True,

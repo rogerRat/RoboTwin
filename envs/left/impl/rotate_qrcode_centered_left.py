@@ -5,7 +5,7 @@ import sapien
 from copy import deepcopy
 from ...rotate_qrcode import rotate_qrcode
 from ..left_task_base import LeftTaskBase
-from ..left_task_manifests import _manifest
+from ..left_task_manifests import CENTERED_WIDE_WORKSPACE, _manifest
 
 
 class RotateQrcodeCenteredLeft(LeftTaskBase, rotate_qrcode):
@@ -27,16 +27,16 @@ class RotateQrcodeCenteredLeft(LeftTaskBase, rotate_qrcode):
 
     def load_actors(self):
         qrcode_pose = rand_pose(
-            xlim=[-0.25, 0.25],
-            ylim=[-0.15, 0.15],
+            xlim=list(CENTERED_WIDE_WORKSPACE.x),
+            ylim=list(CENTERED_WIDE_WORKSPACE.y),
             qpos=[0, 0, 0.707, 0.707],
             rotate_rand=True,
             rotate_lim=[0, 0.7, 0],
         )
         while abs(qrcode_pose.p[0]) < 0.05:
             qrcode_pose = rand_pose(
-                xlim=[-0.25, 0.25],
-                ylim=[-0.15, 0.15],
+                xlim=list(CENTERED_WIDE_WORKSPACE.x),
+                ylim=list(CENTERED_WIDE_WORKSPACE.y),
                 qpos=[0, 0, 0.707, 0.707],
                 rotate_rand=True,
                 rotate_lim=[0, 0.7, 0],
@@ -52,5 +52,4 @@ class RotateQrcodeCenteredLeft(LeftTaskBase, rotate_qrcode):
         )
 
         self.add_prohibit_area(self.qrcode, padding=0.12)
-        target_x = -0.2 if self.qrcode.get_pose().p[0] < 0 else 0.2
-        self.target_pose = [target_x, -0.15, 0.74 + self.table_z_bias, 1, 0, 0, 0]
+        self.target_pose = [0.0, -0.15, 0.74 + self.table_z_bias, 1, 0, 0, 0]
