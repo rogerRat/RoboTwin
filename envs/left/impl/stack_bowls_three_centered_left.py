@@ -44,7 +44,7 @@ class StackBowlsThreeCenteredLeft(LeftTaskBase, stack_bowls_three):
                         return False
                 return True
 
-            while (abs(bowl_pose.p[0]) < 0.09 or np.sum(pow(bowl_pose.p[:2] - np.array([0, -0.1]), 2)) < 0.0169
+            while (np.sum(pow(bowl_pose.p[:2] - np.array([0, -0.1]), 2)) < 0.0169
                    or not check_bowl_pose(bowl_pose)):
                 bowl_pose = rand_pose(
                     xlim=list(CENTERED_WIDE_WORKSPACE.x),

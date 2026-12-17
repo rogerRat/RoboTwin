@@ -34,25 +34,13 @@ class PlaceShoeCenteredLeft(LeftTaskBase, place_shoe):
             [0.0, 0.0, -1.0, 0],
             [0.0, 0.0, 0.0, 1.0],
         ]]
-        x_range = list(CENTERED_WIDE_WORKSPACE.x)
-        y_range = list(CENTERED_WIDE_WORKSPACE.y)
         shoes_pose = rand_pose(
-            xlim=x_range,
-            ylim=y_range,
-            ylim_prop=True,
+            xlim=[-0.15, 0.15],
+            ylim=[-0.15, -0.10],
             rotate_rand=True,
             rotate_lim=[0, 3.14, 0],
             qpos=[0.707, 0.707, 0, 0],
         )
-        while np.sum(pow(shoes_pose.get_p()[:2] - np.zeros(2), 2)) < 0.0225:
-            shoes_pose = rand_pose(
-                xlim=x_range,
-                ylim=y_range,
-                ylim_prop=True,
-                rotate_rand=True,
-                rotate_lim=[0, 3.14, 0],
-                qpos=[0.707, 0.707, 0, 0],
-            )
         self.shoe_id = np.random.choice([i for i in range(10)])
         self.shoe = create_actor(
             scene=self,

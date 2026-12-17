@@ -27,20 +27,12 @@ class RotateQrcodeCenteredLeft(LeftTaskBase, rotate_qrcode):
 
     def load_actors(self):
         qrcode_pose = rand_pose(
-            xlim=list(CENTERED_WIDE_WORKSPACE.x),
-            ylim=list(CENTERED_WIDE_WORKSPACE.y),
+            xlim=[-0.12, 0.12],
+            ylim=[-0.15, -0.10],
             qpos=[0, 0, 0.707, 0.707],
             rotate_rand=True,
-            rotate_lim=[0, 0.7, 0],
+            rotate_lim=[0, 0.2, 0],
         )
-        while abs(qrcode_pose.p[0]) < 0.05:
-            qrcode_pose = rand_pose(
-                xlim=list(CENTERED_WIDE_WORKSPACE.x),
-                ylim=list(CENTERED_WIDE_WORKSPACE.y),
-                qpos=[0, 0, 0.707, 0.707],
-                rotate_rand=True,
-                rotate_lim=[0, 0.7, 0],
-            )
 
         self.model_id = np.random.choice([0, 1, 2, 3], 1)[0]
         self.qrcode = create_actor(

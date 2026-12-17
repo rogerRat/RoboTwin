@@ -12,13 +12,26 @@ class place_fan(Base_Task):
         super()._init_task_env_(**kwargs)
 
     def load_actors(self):
-        rand_pos = rand_pose(
-            xlim=[-0.1, 0.1],
-            ylim=[-0.15, -0.05],
-            qpos=[0.0, 0.0, 0.707, 0.707],
-            rotate_rand=True,
-            rotate_lim=[0, 2 * np.pi, 0],
-        )
+        centered_fan_layout = bool(getattr(self, "centered_fan_layout", False))
+        if centered_fan_layout:
+            side = int(np.random.choice([-1, 1]))
+            fan_x = [-0.08, -0.03] if side < 0 else [0.03, 0.08]
+            fan_y = float(np.random.uniform(-0.15, -0.10))
+            rand_pos = rand_pose(
+                xlim=fan_x,
+                ylim=[fan_y, fan_y],
+                qpos=[0.0, 0.0, 0.707, 0.707],
+                rotate_rand=True,
+                rotate_lim=[0, 2 * np.pi, 0],
+            )
+        else:
+            rand_pos = rand_pose(
+                xlim=[-0.1, 0.1],
+                ylim=[-0.15, -0.05],
+                qpos=[0.0, 0.0, 0.707, 0.707],
+                rotate_rand=True,
+                rotate_lim=[0, 2 * np.pi, 0],
+            )
         id_list = [4, 5]
         self.fan_id = np.random.choice(id_list)
         self.fan = create_actor(
@@ -31,16 +44,23 @@ class place_fan(Base_Task):
         self.fan.set_mass(0.01)
 
         centered_x_range = getattr(self, "centered_x_range", None)
-        if centered_x_range is None:
-            xlim = [0.15, 0.25] if self.fan.get_pose().p[0] > 0 else [-0.25, -0.15]
-        elif self.fan.get_pose().p[0] > 0:
-            xlim = [0.15, min(0.25, float(centered_x_range[1]))]
+        if centered_fan_layout:
+            side = 1 if self.fan.get_pose().p[0] > 0 else -1
+            xlim = [0.18, 0.20] if side > 0 else [-0.20, -0.18]
+            fan_y = float(self.fan.get_pose().p[1])
+            pad_y = float(np.clip(fan_y + np.random.uniform(-0.02, 0.02), -0.15, -0.10))
+            rand_pos = rand_pose(xlim=xlim, ylim=[pad_y, pad_y])
         else:
-            xlim = [max(-0.25, float(centered_x_range[0])), -0.15]
-        rand_pos = rand_pose(
-            xlim=xlim,
-            ylim=[-0.15, -0.05],
-        )
+            if centered_x_range is None:
+                xlim = [0.15, 0.25] if self.fan.get_pose().p[0] > 0 else [-0.25, -0.15]
+            elif self.fan.get_pose().p[0] > 0:
+                xlim = [0.15, min(0.25, float(centered_x_range[1]))]
+            else:
+                xlim = [max(-0.25, float(centered_x_range[0])), -0.15]
+            rand_pos = rand_pose(
+                xlim=xlim,
+                ylim=[-0.15, -0.05],
+            )
 
         colors = {
             "Red": (1, 0, 0),

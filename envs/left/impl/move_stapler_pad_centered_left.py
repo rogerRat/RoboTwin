@@ -28,23 +28,18 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         return super().check_success(*args, **kwargs) and self.right_arm_stationary()
 
     def load_actors(self):
-        x_lo, x_hi = CENTERED_WIDE_WORKSPACE.x
-        y_range = list(CENTERED_WIDE_WORKSPACE.y)
+        side = int(np.random.choice([-1, 1]))
+        object_x = [-0.08, -0.05] if side < 0 else [0.05, 0.08]
+        target_x = [-0.20, -0.18] if side < 0 else [0.18, 0.20]
+        object_y = float(np.random.uniform(-0.15, -0.10))
+        target_y = float(np.clip(object_y + np.random.uniform(-0.02, 0.02), -0.15, -0.10))
         rand_pos = rand_pose(
-            xlim=[x_lo, x_hi],
-            ylim=y_range,
+            xlim=object_x,
+            ylim=[object_y, object_y],
             qpos=[0.5, 0.5, 0.5, 0.5],
             rotate_rand=True,
             rotate_lim=[0, 3.14, 0],
         )
-        while abs(rand_pos.p[0]) < 0.05:
-            rand_pos = rand_pose(
-                xlim=[x_lo, x_hi],
-                ylim=y_range,
-                qpos=[0.5, 0.5, 0.5, 0.5],
-                rotate_rand=True,
-                rotate_lim=[0, 3.14, 0],
-            )
         self.stapler_id = np.random.choice([0, 1, 2, 3, 4, 5, 6], 1)[0]
         self.stapler = create_actor(
             scene=self,
@@ -53,26 +48,13 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
             convex=True,
             model_id=self.stapler_id,
         )
-
-        if rand_pos.p[0] > 0:
-            xlim = [0.05, x_hi]
-        else:
-            xlim = [x_lo, -0.05]
         target_rand_pose = rand_pose(
-            xlim=xlim,
-            ylim=y_range,
+            xlim=target_x,
+            ylim=[target_y, target_y],
             qpos=[1, 0, 0, 0],
             rotate_rand=False,
         )
-        while (np.sqrt((target_rand_pose.p[0] - rand_pos.p[0])**2 + (target_rand_pose.p[1] - rand_pos.p[1])**2) < 0.1):
-            target_rand_pose = rand_pose(
-                xlim=xlim,
-                ylim=y_range,
-                qpos=[1, 0, 0, 0],
-                rotate_rand=False,
-            )
         half_size = [0.055, 0.03, 0.0005]
-
         colors = {
             "Red": (1, 0, 0),
             "Green": (0, 1, 0),
@@ -83,11 +65,9 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
             "Black": (0, 0, 0),
             "Gray": (0.5, 0.5, 0.5),
         }
-
         color_items = list(colors.items())
         color_index = np.random.choice(len(color_items))
         self.color_name, self.color_value = color_items[color_index]
-
         self.pad = create_box(
             scene=self.scene,
             pose=target_rand_pose,
@@ -97,7 +77,4 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         )
         self.add_prohibit_area(self.stapler, padding=0.1)
         self.add_prohibit_area(self.pad, padding=0.15)
-
-        # The source predicate requires all four absolute quaternion components
-        # to be equal. Use a unit quaternion satisfying that predicate.
         self.pad_pose = self.pad.get_pose().p.tolist() + [0.5, 0.5, 0.5, 0.5]

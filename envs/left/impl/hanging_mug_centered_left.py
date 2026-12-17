@@ -15,18 +15,16 @@ class HangingMugCenteredLeft(LeftTaskBase, hanging_mug):
     manifest = _manifest("hanging_mug_centered", [], min_success_rate=0.10)
 
     def load_actors(self):
-        # Keep both actors inside the left-arm workspace. The rack's local +Y
-        # axis is its upright axis, and its local base starts at y=0.
         table_surface_z = 0.741
         rack_q = [0.70710678, 0.70710678, 0.0, 0.0]
-        xlim = list(CENTERED_WIDE_WORKSPACE.x)
-        ylim = list(CENTERED_WIDE_WORKSPACE.y)
         for _ in range(128):
-            mug_pose = rand_pose(xlim=xlim, ylim=ylim,
-                                 qpos=[0.707, 0.707, 0, 0], rotate_rand=False)
-            rack_pose = rand_pose(xlim=xlim, ylim=ylim,
+            rack_pose = rand_pose(xlim=[-0.03, 0.03], ylim=[-0.15, -0.10],
                                   qpos=rack_q, rotate_rand=False)
             rack_pose.p[2] = table_surface_z
+            side = int(np.random.choice([-1, 1]))
+            mug_x = [-0.20, -0.16] if side < 0 else [0.16, 0.20]
+            mug_pose = rand_pose(xlim=mug_x, ylim=[-0.15, -0.10],
+                                 qpos=[0.707, 0.707, 0, 0], rotate_rand=False)
             if np.linalg.norm(mug_pose.p[:2] - rack_pose.p[:2]) >= 0.16:
                 break
         else:

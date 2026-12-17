@@ -32,12 +32,12 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
         self.object_side = object_side
         self.basket = rand_create_actor(
             scene=self, modelname=self.basket_name, model_id=self.basket_id,
-            xlim=basket_x, ylim=[-0.08, -0.05],
+            xlim=basket_x, ylim=[-0.15, -0.10],
             qpos=[0.5, 0.5, 0.5, 0.5], convex=True,
         )
         self.object = rand_create_actor(
             scene=self, modelname=self.object_name, model_id=self.object_id,
-            xlim=object_x, ylim=[-0.1, 0.1], rotate_rand=True,
+            xlim=object_x, ylim=[-0.15, -0.10], rotate_rand=True,
             rotate_lim=[0, np.pi / 6, 0],
             qpos=[0.707225, 0.706849, -0.0100455, -0.00982061],
             convex=True,
@@ -54,26 +54,16 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
         self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.15))
         f0 = np.array(self.basket.get_functional_point(0))
         f1 = np.array(self.basket.get_functional_point(1))
-        place_pose = f0 if np.linalg.norm(f0[:2] - self.object.get_pose().p[:2]) < np.linalg.norm(f1[:2] - self.object.get_pose().p[:2]) else f1
-        place_pose[:2] = f0[:2] if place_pose is f0 else f1[:2]
-        place_pose[3:] = (-1, 0, 0, 0) if self.arm_tag == 'left' else (0.05, 0, 0, 0.99)
-        self.move(self.place_actor(self.object, arm_tag=self.arm_tag, target_pose=place_pose, dis=0.02, is_open=False))
-        if not self.plan_success:
-            self.plan_success = True
-            place_pose[0] += -0.15 if self.arm_tag == 'left' else 0.15
-            place_pose[2] += 0.15
-            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))
-            place_pose[2] -= 0.05
-            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))
-            self.move(self.open_gripper(arm_tag=self.arm_tag))
-            self.move(self.back_to_origin(arm_tag=self.arm_tag))
-            self.move(self.grasp_actor(self.basket, arm_tag=self.arm_tag, pre_grasp_dis=0.02))
-        else:
-            self.move(self.open_gripper(arm_tag=self.arm_tag))
-            self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))
-            self.move(self.back_to_origin(arm_tag=self.arm_tag))
-            self.move(self.grasp_actor(self.basket, arm_tag=self.arm_tag, pre_grasp_dis=0.08))
-        self.move(self.move_by_displacement(arm_tag=self.arm_tag, x=0.05 if self.arm_tag == 'right' else -0.05, z=0.05))
+        object_xy = self.object.get_pose().p[:2]
+        place_pose = f0.copy() if np.linalg.norm(f0[:2] - object_xy) < np.linalg.norm(f1[:2] - object_xy) else f1.copy()
+        place_pose[3:] = (-1, 0, 0, 0)
+        self.move(self.place_actor(self.object, arm_tag=self.arm_tag, target_pose=place_pose,
+                                   dis=0.02, is_open=False))
+        self.move(self.open_gripper(arm_tag=self.arm_tag))
+        self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))
+        self.move(self.back_to_origin(arm_tag=self.arm_tag))
+        self.move(self.grasp_actor(self.basket, arm_tag=self.arm_tag, pre_grasp_dis=0.08))
+        self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))
         self.info['info'] = {'{A}': f'{self.object_name}/base{self.object_id}', '{B}': f'{self.basket_name}/base{self.basket_id}', '{a}': str(self.arm_tag), '{b}': str(self.arm_tag)}
         return self.info
 

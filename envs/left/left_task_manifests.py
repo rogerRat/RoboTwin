@@ -79,6 +79,9 @@ CENTERED_WIDE_WORKSPACE = XYYawRange(
 # (half-extents 0.078 x 0.097) by >= 0.05 m, and can pairs keep the 0.015 m
 # per-axis AABB margin.
 CENTERED_FAMILY_OVERRIDES: dict[str, dict[str, XYYawRange]] = {
+    "press_stapler": {
+        "stapler": XYYawRange(x=(-0.15, 0.15), y=(-0.15, -0.10), yaw_rad=(0.0, 0.0)),
+    },
     "place_cans_plasticbox": {
         "plasticbox": XYYawRange(x=(-0.10, 0.10), y=(-0.28, -0.20), yaw_rad=(-0.60, 0.60)),
         "can1": XYYawRange(x=(-0.18, 0.18), y=(-0.24, -0.02), yaw_rad=(0.0, 0.00)),

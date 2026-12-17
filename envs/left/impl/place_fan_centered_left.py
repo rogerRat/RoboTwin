@@ -17,7 +17,7 @@ class PlaceFanCenteredLeft(LeftTaskBase, place_fan):
     manifest = _manifest("place_fan", [], min_success_rate=0.10)
 
     def load_actors(self):
-        self.centered_x_range = CENTERED_WIDE_WORKSPACE.x
+        self.centered_fan_layout = True
         super().load_actors()
 
     def play_once(self):
