@@ -30,7 +30,13 @@ class place_fan(Base_Task):
         )
         self.fan.set_mass(0.01)
 
-        xlim = [0.15, 0.25] if self.fan.get_pose().p[0] > 0 else [-0.25, -0.15]
+        centered_x_range = getattr(self, "centered_x_range", None)
+        if centered_x_range is None:
+            xlim = [0.15, 0.25] if self.fan.get_pose().p[0] > 0 else [-0.25, -0.15]
+        elif self.fan.get_pose().p[0] > 0:
+            xlim = [0.15, min(0.25, float(centered_x_range[1]))]
+        else:
+            xlim = [max(-0.25, float(centered_x_range[0])), -0.15]
         rand_pos = rand_pose(
             xlim=xlim,
             ylim=[-0.15, -0.05],

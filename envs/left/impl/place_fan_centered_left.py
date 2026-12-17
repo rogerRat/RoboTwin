@@ -7,7 +7,7 @@ from copy import deepcopy
 import numpy as np
 from ...place_fan import place_fan
 from ..left_task_base import LeftTaskBase
-from ..left_task_manifests import _manifest
+from ..left_task_manifests import CENTERED_WIDE_WORKSPACE, _manifest
 
 
 class PlaceFanCenteredLeft(LeftTaskBase, place_fan):
@@ -15,6 +15,10 @@ class PlaceFanCenteredLeft(LeftTaskBase, place_fan):
     # LeftTaskBase instead executes immediately and returns a boolean.
     move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("place_fan", [], min_success_rate=0.10)
+
+    def load_actors(self):
+        self.centered_x_range = CENTERED_WIDE_WORKSPACE.x
+        super().load_actors()
 
     def play_once(self):
         arm_tag = ArmTag('left')
