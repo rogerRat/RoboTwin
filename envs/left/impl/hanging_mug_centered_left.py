@@ -41,7 +41,7 @@ class HangingMugCenteredLeft(LeftTaskBase, hanging_mug):
         self.move(self.move_by_displacement(arm_tag=arm, z=0.08))
         self.move(self.place_actor(self.mug, arm_tag=arm,
                                    target_pose=self.rack.get_functional_point(0),
-                                   functional_point_id=0, constrain='align',
+                                   functional_point_id=0, constrain='free',
                                    pre_dis=0.05, dis=-0.05, pre_dis_axis='fp'))
         self.move(self.move_by_displacement(arm_tag=arm, z=0.1, move_axis='arm'))
         self.info['info'] = {'{A}': f'039_mug/base{self.mug_id}', '{B}': '040_rack/base0'}
