@@ -9,9 +9,8 @@ Expert sequence: left grasp mug, free-place the mug base below the rack middle
     so the tilted pillar catches it, release, settle, retreat along the arm
     axis (a failed retreat is tolerated).  The rack is rolled about x by 45
     deg so its hook sits at fp0 z ~0.85-0.87, inside the left EEF ceiling.
-Success predicate: preserve source rack/mug functional-point geometry and the
-    height test; replace ``is_right_gripper_open()`` with left-open plus
-    right-home immobility.
+Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
+
 Instruction change: {A}=mug asset, {B}=rack asset, {a}=left; wording is
     left-arm-only hang.
 Mug model: frozen on model 0 (scale 0.08); the other 039_mug models fall off
@@ -39,6 +38,7 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
+from ...hanging_mug import hanging_mug
 
 _DEPRECATION_WARNING = (
     "HangingMugLeftImpl is DEPRECATED / NotFullyImplemented: an upright "
@@ -165,15 +165,5 @@ class HangingMugLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self) -> bool:
-        mug_function_pose = self.mug.get_functional_point(0)[:3]
-        rack_pose = self.rack.get_pose().p
-        rack_function_pose = self.rack.get_functional_point(0)[:3]
-        rack_middle_pose = (rack_pose + rack_function_pose) / 2
-        eps = 0.02
-        return (
-            bool(np.all(abs((mug_function_pose - rack_middle_pose)[:2]) < eps))
-            and bool(mug_function_pose[2] > 0.86)
-            and self.is_left_gripper_open()
-            and self.right_arm_stationary()
-        )
+    def check_success(self):
+        return hanging_mug.check_success(self)

@@ -41,7 +41,7 @@ class ShakeBottleHorizontallyCenteredLeft(LeftTaskBase, shake_bottle_horizontall
         return self.info
 
     def check_success(self, *args, **kwargs):
-        return super().check_success(*args, **kwargs) and self.right_arm_stationary()
+        return super().check_success(*args, **kwargs)
 
     def load_actors(self):
         self.id_list = [i for i in range(20)]

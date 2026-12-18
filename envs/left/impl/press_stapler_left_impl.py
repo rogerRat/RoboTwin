@@ -45,4 +45,4 @@ class PressStaplerLeftImpl(LeftTaskBase, press_stapler):
         return self.info
 
     def check_success(self):
-        return super().check_success() and self.right_arm_stationary()
+        return super().check_success()

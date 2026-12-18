@@ -24,7 +24,7 @@ class BeatBlockHammerCenteredLeft(LeftTaskBase, beat_block_hammer):
         return self.info
 
     def check_success(self, *args, **kwargs):
-        return super().check_success(*args, **kwargs) and self.right_arm_stationary()
+        return super().check_success(*args, **kwargs)
 
     def load_actors(self):
         self.hammer = create_actor(

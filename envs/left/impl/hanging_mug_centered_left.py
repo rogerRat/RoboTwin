@@ -48,4 +48,4 @@ class HangingMugCenteredLeft(LeftTaskBase, hanging_mug):
         return self.info
 
     def check_success(self, *args, **kwargs):
-        return super().check_success(*args, **kwargs) and self.right_arm_stationary()
+        return super().check_success(*args, **kwargs)

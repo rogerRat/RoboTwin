@@ -59,4 +59,4 @@ class ClickAlarmclockLeftImpl(LeftTaskBase, click_alarmclock):
         return self.info
 
     def check_success(self):
-        return super().check_success() and self.right_arm_stationary()
+        return super().check_success()

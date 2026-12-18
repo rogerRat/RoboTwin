@@ -13,9 +13,8 @@ Actors and clearance: bowl1/bowl2 (dynamic, both sharing the identical sweep
 Expert sequence: left grasp lower bowl, lift z=0.10, align to left target,
     lift, settle delay; left grasp upper bowl with a top-down grasp, stack
     onto the lower bowl, lift, return home.
-Success predicate: preserve the source two-height stacking geometry (aligned
-    xy within 0.04 m, heights at 0.74/0.77 m plus table bias within 0.02 m);
-    require left open and right home.
+Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
+
 Instruction change: {A}=lower bowl, {B}=upper bowl, {a}..{b}=left; wording
     says the left arm stacks the upper bowl onto the lower bowl.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.57 (17/30 success),
@@ -43,6 +42,7 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
+from ...stack_bowls_two import stack_bowls_two
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -191,16 +191,5 @@ class StackBowlsTwoLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self) -> bool:
-        bowl1_pose = self.bowl1.get_pose().p
-        bowl2_pose = self.bowl2.get_pose().p
-        bowl1_pose, bowl2_pose = sorted([bowl1_pose, bowl2_pose], key=lambda p: p[2])
-        target_height = [0.74 + self.table_z_bias, 0.77 + self.table_z_bias]
-        eps = 0.02
-        eps2 = 0.04
-        return (
-            bool(np.all(abs(bowl1_pose[:2] - bowl2_pose[:2]) < eps2))
-            and bool(np.all(np.array([bowl1_pose[2], bowl2_pose[2]]) - target_height < eps))
-            and self.is_left_gripper_open()
-            and self.right_arm_stationary()
-        )
+    def check_success(self):
+        return stack_bowls_two.check_success(self)

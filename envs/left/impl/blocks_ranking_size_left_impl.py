@@ -16,8 +16,8 @@ Actors and clearance: block1/2/3 (dynamic boxes, half sizes
     is active).
 Expert sequence: left pick small block, place, return home; left pick medium,
     place, return home; left pick large, place, return home.
-Success predicate: preserve the source geometry ordering relation; remove the
-    right-gripper-open condition; require left open and right home.
+Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
+
 Instruction change: {A}=large block, {B}=medium block, {C}=small block, {a}..{c}
     =left; wording explicitly describes size ordering, not colour.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.77 (23/30 success),
@@ -32,6 +32,7 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
+from ...blocks_ranking_size import blocks_ranking_size
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -214,15 +215,8 @@ class BlocksRankingSizeLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self) -> bool:
-        block1_pose = self.block1.get_pose().p
-        block2_pose = self.block2.get_pose().p
-        block3_pose = self.block3.get_pose().p
-        return (
-            self._blocks_on_ordered_line(block1_pose, block2_pose, block3_pose)
-            and self.is_left_gripper_open()
-            and self.right_arm_stationary()
-        )
+    def check_success(self):
+        return blocks_ranking_size.check_success(self)
 
     @staticmethod
     def _blocks_on_ordered_line(p1, p2, p3) -> bool:

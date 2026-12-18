@@ -38,4 +38,4 @@ class MoveCanPotCenteredLeft(LeftTaskBase, move_can_pot):
         self.target_pose = sapien.Pose([pot_pose.p[0] - 0.18 if self.arm_tag == 'left' else pot_pose.p[0] + 0.18, pot_pose.p[1], 0.741 + self.table_z_bias], pot_pose.q)
 
     def check_success(self, *args, **kwargs):
-        return super().check_success(*args, **kwargs) and self.right_arm_stationary()
+        return super().check_success(*args, **kwargs)

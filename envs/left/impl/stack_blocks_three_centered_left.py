@@ -30,7 +30,7 @@ class StackBlocksThreeCenteredLeft(LeftTaskBase, stack_blocks_three):
         return str(arm_tag)
 
     def check_success(self, *args, **kwargs):
-        return super().check_success(*args, **kwargs) and self.right_arm_stationary()
+        return super().check_success(*args, **kwargs)
 
     def load_actors(self):
         block_half_size = 0.025
