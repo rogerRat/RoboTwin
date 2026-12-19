@@ -37,9 +37,13 @@ class HangingMugCenteredLeft(LeftTaskBase, hanging_mug):
         arm = ArmTag('left')
         self.move(self.grasp_actor(self.mug, arm_tag=arm, pre_grasp_dis=0.05))
         self.move(self.move_by_displacement(arm_tag=arm, z=0.08))
-        target_pose = np.asarray(self.rack.get_functional_point(0), dtype=np.float64)
+        rack_point = np.asarray(self.rack.get_functional_point(0), dtype=np.float64)
+        rack_center = (np.asarray(self.rack.get_pose().p, dtype=np.float64)
+                       + rack_point[:3]) / 2.0
         mug_point = np.asarray(self.mug.get_functional_point(0), dtype=np.float64)
-        # The source predicate is positional; retain the held mug orientation.
+        # Target the exact midpoint used by the unchanged source predicate.
+        target_pose = rack_point.copy()
+        target_pose[:3] = rack_center
         target_pose[3:7] = mug_point[3:7]
         self.move(self.place_actor(self.mug, arm_tag=arm,
                                    target_pose=target_pose,
