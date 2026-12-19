@@ -19,6 +19,19 @@ class PlaceFanCenteredLeft(LeftTaskBase, place_fan):
     def load_actors(self):
         self.centered_fan_layout = True
         super().load_actors()
+        fan_pose = self.fan.get_pose()
+        pad_pose = self.pad.get_pose()
+        self.left50_layout = {
+            "fan_model_id": int(self.fan_id),
+            "fan_pose": {
+                "p": np.asarray(fan_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(fan_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            "pad_pose": {
+                "p": np.asarray(pad_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(pad_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+        }
 
     def play_once(self):
         arm_tag = ArmTag('left')
