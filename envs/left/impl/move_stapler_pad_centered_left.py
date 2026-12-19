@@ -77,7 +77,8 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         )
         self.add_prohibit_area(self.stapler, padding=0.1)
         self.add_prohibit_area(self.pad, padding=0.15)
-        self.pad_pose = self.pad.get_pose().p.tolist() + [0.5, 0.5, 0.5, 0.5]
+        # Match the target frame used by the source expert.
+        self.pad_pose = self.pad.get_pose().p.tolist() + [0.707, 0, 0, 0.707]
         stapler_pose = self.stapler.get_pose()
         pad_pose = self.pad.get_pose()
         self.left50_layout = {
