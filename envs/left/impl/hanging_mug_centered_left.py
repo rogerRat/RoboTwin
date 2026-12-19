@@ -18,12 +18,10 @@ class HangingMugCenteredLeft(LeftTaskBase, hanging_mug):
         table_surface_z = 0.741
         rack_q = [0.70710678, 0.70710678, 0.0, 0.0]
         for _ in range(128):
-            rack_pose = rand_pose(xlim=[-0.03, 0.03], ylim=[-0.15, -0.10],
+            rack_pose = rand_pose(xlim=[-0.13, -0.08], ylim=[-0.02, 0.02],
                                   qpos=rack_q, rotate_rand=False)
             rack_pose.p[2] = table_surface_z
-            side = int(np.random.choice([-1, 1]))
-            mug_x = [-0.20, -0.16] if side < 0 else [0.16, 0.20]
-            mug_pose = rand_pose(xlim=mug_x, ylim=[-0.15, -0.10],
+            mug_pose = rand_pose(xlim=[-0.20, -0.16], ylim=[-0.15, -0.10],
                                  qpos=[0.707, 0.707, 0, 0], rotate_rand=False)
             if np.linalg.norm(mug_pose.p[:2] - rack_pose.p[:2]) >= 0.16:
                 break
