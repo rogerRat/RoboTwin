@@ -78,3 +78,16 @@ class MoveStaplerPadCenteredLeft(LeftTaskBase, move_stapler_pad):
         self.add_prohibit_area(self.stapler, padding=0.1)
         self.add_prohibit_area(self.pad, padding=0.15)
         self.pad_pose = self.pad.get_pose().p.tolist() + [0.5, 0.5, 0.5, 0.5]
+        stapler_pose = self.stapler.get_pose()
+        pad_pose = self.pad.get_pose()
+        self.left50_layout = {
+            "stapler_model_id": int(self.stapler_id),
+            "stapler_pose": {
+                "p": np.asarray(stapler_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(stapler_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            "pad_pose": {
+                "p": np.asarray(pad_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(pad_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+        }
