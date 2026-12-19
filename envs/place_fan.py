@@ -34,6 +34,10 @@ class place_fan(Base_Task):
             )
         id_list = [4, 5]
         self.fan_id = np.random.choice(id_list)
+        if centered_fan_layout:
+            self.fan_id = 5
+            fixed_q = np.array([-0.283216, -0.283216, 0.647794, 0.647794], dtype=np.float64)
+            rand_pos.q = fixed_q / np.linalg.norm(fixed_q)
         self.fan = create_actor(
             scene=self,
             pose=rand_pos,
