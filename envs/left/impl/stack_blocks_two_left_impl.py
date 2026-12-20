@@ -12,8 +12,9 @@ Actors and clearance: block1/block2 (dynamic boxes, both sharing the identical
     [-0.16,-0.10].
 Expert sequence: left pick block 1, place at left target, settle delay; left
     pick block 2, align to block 1 functional point one, release, return home.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: preserve the source stacked-geometry test (block 2 on
+    block 1 within [0.025, 0.025, 0.012]); require left open and right home.
+    Block 1 is not frozen; unstable seeds are rejected by the layout sampler.
 Instruction change: {A}=red block, {B}=green block, {a}..{b}=left; wording
     says the left arm stacks the green block onto the red block.
 Pilot evidence: central-cam 30-seed pilot on version 0 1.00 (30/30 success),
@@ -28,7 +29,6 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...stack_blocks_two import stack_blocks_two
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -172,5 +172,14 @@ class StackBlocksTwoLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return stack_blocks_two.check_success(self)
+    def check_success(self) -> bool:
+        block1_pose = self.block1.get_pose().p
+        block2_pose = self.block2.get_pose().p
+        eps = [0.025, 0.025, 0.012]
+        return (
+            bool(np.all(abs(block2_pose - np.array(
+                block1_pose[:2].tolist() + [block1_pose[2] + 0.05]
+            )) < eps))
+            and self.is_left_gripper_open()
+            and self.right_arm_stationary()
+        )

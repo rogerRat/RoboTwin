@@ -15,8 +15,8 @@ Actors and clearance: block1/2/3 (dynamic coloured boxes, pairwise min
     centred-wide batch envelope when that variant is active).
 Expert sequence: left pick red, place on line, return home; left pick green,
     place, return home; left pick blue, place, return home.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: preserve source ordered-x and common-y ranking relation;
+    remove the right-gripper-open condition; require left open and right home.
 Instruction change: {A}=red block, {B}=green block, {C}=blue block, {a}..{c}
     =left; wording says the left arm ranks three coloured blocks.
 Pilot evidence: central-cam 50-seed pilots on version 1 (fixed-band targets)
@@ -31,7 +31,6 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...blocks_ranking_rgb import blocks_ranking_rgb
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -229,8 +228,15 @@ class BlocksRankingRgbLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return blocks_ranking_rgb.check_success(self)
+    def check_success(self) -> bool:
+        block1_pose = self.block1.get_pose().p
+        block2_pose = self.block2.get_pose().p
+        block3_pose = self.block3.get_pose().p
+        return (
+            self._blocks_on_ordered_line(block1_pose, block2_pose, block3_pose)
+            and self.is_left_gripper_open()
+            and self.right_arm_stationary()
+        )
 
     @staticmethod
     def _blocks_on_ordered_line(p1, p2, p3) -> bool:

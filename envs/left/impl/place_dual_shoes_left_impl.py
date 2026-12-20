@@ -22,8 +22,10 @@ Actors and clearance: shoe_box (static, union sweep x in [-0.46,-0.14], y in
 Expert sequence: left grasp left shoe, lift z=0.15, align into box functional
     point zero, return home; left grasp right shoe, align into functional
     point one, return home; brief settling delay.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: replace the source hardcoded world target with a
+    shoe-box-relative predicate: each shoe at its box functional point, shoe
+    orientation aligned with the box orientation, shoe height equal to box
+    height plus 0.01 m; require left open and right home.
 Instruction change: {A}=shoe, {B}=shoe box, {a}=left; wording says the left
     arm puts both shoes into the stationary box.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.27 (8/30 success),
@@ -42,7 +44,6 @@ import numpy as np
 from ..left_task_base import CENTERED_BATCH_VARIANTS, LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...place_dual_shoes import place_dual_shoes
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -237,5 +238,12 @@ class PlaceDualShoesLeftImpl(LeftTaskBase):
             and bool(abs(p[2] - (box_z + 0.01)) < 0.03)
         )
 
-    def check_success(self):
-        return place_dual_shoes.check_success(self)
+    def check_success(self) -> bool:
+        fp0 = np.asarray(self.shoe_box.get_functional_point(0)[:3], dtype=float)
+        fp1 = np.asarray(self.shoe_box.get_functional_point(1)[:3], dtype=float)
+        return (
+            self._shoe_aligned(self.left_shoe, fp0)
+            and self._shoe_aligned(self.right_shoe, fp1)
+            and self.is_left_gripper_open()
+            and self.right_arm_stationary()
+        )

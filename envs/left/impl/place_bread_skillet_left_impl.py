@@ -17,8 +17,9 @@ Actors and clearance: bread (dynamic, x in [-0.44,-0.34], y in [-0.18,0.04],
 Expert sequence: left grasp bread, lift z=0.10, place at skillet functional
     point zero, release; a post-place retreat that cannot plan is skipped and
     the arm returns home.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: preserve the bread-to-skillet functional-point distance and
+    height tests; add left-open and right-home checks.  No skillet-moving
+    helper exists and the skillet is never moved.
 Instruction change: {A}=skillet, {B}=bread, {a}=left; wording says the left arm
     places the bread onto the skillet and must not claim the skillet moves.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.47 (14/30 success),
@@ -35,7 +36,6 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...place_bread_skillet import place_bread_skillet
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -163,5 +163,13 @@ class PlaceBreadSkilletLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return place_bread_skillet.check_success(self)
+    def check_success(self) -> bool:
+        target_pose = self.skillet.get_functional_point(0)
+        bread_pose = self.bread.get_pose().p
+        return (
+            bool(np.all(abs(target_pose[:2] - bread_pose[:2]) < [0.035, 0.035]))
+            and bool(target_pose[2] > SUCCESS_MIN_HEIGHT_Z + self.table_z_bias)
+            and bool(bread_pose[2] > SUCCESS_MIN_HEIGHT_Z + self.table_z_bias)
+            and self.is_left_gripper_open()
+            and self.right_arm_stationary()
+        )

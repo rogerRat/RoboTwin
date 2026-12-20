@@ -14,8 +14,9 @@ Actors and clearance: breadbasket (static, union sweep x in [-0.44,-0.12], y
 Expert sequence: left grasp bread 0, lift, place at basket functional point,
     larger retreat, return home; left grasp bread 1, place, retreat, return
     home.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: keep both containment checks (each bread at basket xy and
+    above the table); remove the source one-bread fallback and the
+    right-gripper condition; require left open and right home.
 Instruction change: {A}=basket, {B}=bread0, {C}=bread1, {a}=left; wording says
     the left arm puts two breads into the basket.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.67 (20/30 success),
@@ -32,7 +33,6 @@ import numpy as np
 from ..left_task_base import LeftTaskBase, LeftArmTaskError, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...place_bread_basket import place_bread_basket
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -169,5 +169,12 @@ class PlaceBreadBasketLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return place_bread_basket.check_success(self)
+    def check_success(self) -> bool:
+        basket_pose = self.breadbasket.get_pose().p
+        eps1 = 0.05
+        for bread_actor in self.bread:
+            pose = bread_actor.get_pose().p
+            if not (np.all(abs(pose[:2] - basket_pose[:2]) < np.array([eps1, eps1]))
+                    and pose[2] > 0.73 + self.table_z_bias):
+                return False
+        return self.is_left_gripper_open() and self.right_arm_stationary()

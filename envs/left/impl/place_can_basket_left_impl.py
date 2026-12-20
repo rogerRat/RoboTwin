@@ -16,8 +16,10 @@ Actors and clearance: basket (static, union sweep x in [-0.38,-0.12], y in
     y=0 boundary.
 Expert sequence: left grasp can, pick the nearer basket functional point,
     place, release, retreat along the arm axis, return home.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: preserve basket uprightness, can-in-basket distance and
+    can/basket contact plus no-can-table-contact; narrow the basket-height test
+    to +/- 1 cm; require left open and right home.  The opposite-arm basket
+    grasp and the fallback placement branch are deleted.
 Instruction change: {A}=can, {B}=basket, {a}=left; wording says the left arm
     puts the can into the stationary basket and must not claim the basket
     moves.
@@ -36,7 +38,6 @@ import sapien
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...place_can_basket import place_can_basket
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -316,5 +317,33 @@ class PlaceCanBasketLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return place_can_basket.check_success(self)
+    def check_success(self) -> bool:
+        can_p = self.can.get_pose().p
+        basket_p = self.basket.get_pose().p
+        basket_axis = (
+            self.basket.get_pose().to_transformation_matrix()[:3, :3]
+            @ np.array([[0, 1, 0]]).T
+        )
+        can_contact_table = not self.check_actors_contact(self.can_name, "table")
+        can_contact_basket = self.check_actors_contact(self.can_name, self.basket_name)
+        # The static basket never moves, so the source L1 distance predicate
+        # (|dx|+|dy|+|dz| < 0.15) is unsatisfiable: the can resting on the
+        # basket floor sits ~0.14 m above the basket origin and consumes the
+        # whole budget in z alone.  Measure the can against the stationary
+        # basket horizontally (0.15 m, matching the source clearance) plus a
+        # vertical band between the measured basket floor and rim, mirroring
+        # the sibling place_cans_plasticbox horizontal-only pattern.
+        can_in_basket_horiz = bool(np.linalg.norm(can_p[:2] - basket_p[:2]) < 0.15)
+        can_in_basket_vert = bool(
+            self.basket_aabb_lo <= can_p[2] < self.basket_rim_top
+        )
+        return (
+            bool(abs(basket_p[2] - self.start_height) < 0.01)
+            and bool(np.dot(basket_axis.reshape(3), [0, 0, 1]) > 0.5)
+            and can_in_basket_horiz
+            and can_in_basket_vert
+            and can_contact_table
+            and can_contact_basket
+            and self.is_left_gripper_open()
+            and self.right_arm_stationary()
+        )

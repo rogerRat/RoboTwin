@@ -20,8 +20,9 @@ Expert sequence: left grasp can 1, lift z=0.08, diagonal transit (pre_dis
     then 1.0 — a gripped full open sweeps the can out of the box), descending
     raise retries, home; then the same for can 2 at the other functional
     point (floor-level seat; ~6 mm hull clearance to the seated can 1).
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: preserve both nearest-functional-point containment checks
+    (0.04 m) and the left-open condition; replace the right-gripper condition
+    with right-home immobility.
 Instruction change: {A}=can 1, {B}=plastic box, {C}=can 2, {a}=left; wording
     says the left arm drops both cans into the stationary plastic box.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.40 (12/30 success),
@@ -62,7 +63,6 @@ import sapien
 from ..left_task_base import LeftTaskBase, SceneInitRejectError
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...place_cans_plasticbox import place_cans_plasticbox
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -333,8 +333,6 @@ class PlaceCansPlasticboxLeftImpl(LeftTaskBase):
             convex=True, model_id=self.object2_id,
         )
         self.can2.set_mass(0.05)
-        self.object1 = self.can1
-        self.object2 = self.can2
         _rest_on_table(self.can2)
         self.add_prohibit_area(self.plasticbox, padding=0.1)
         self.add_prohibit_area(self.can1, padding=0.05)
@@ -454,5 +452,17 @@ class PlaceCansPlasticboxLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return place_cans_plasticbox.check_success(self)
+    def check_success(self) -> bool:
+        fp0 = self.plasticbox.get_functional_point(0)[0:2]
+        fp1 = self.plasticbox.get_functional_point(1)[0:2]
+        dis1 = min(
+            float(np.linalg.norm(self.can1.get_pose().p[0:2] - fp0)),
+            float(np.linalg.norm(self.can1.get_pose().p[0:2] - fp1)),
+        )
+        dis2 = min(
+            float(np.linalg.norm(self.can2.get_pose().p[0:2] - fp0)),
+            float(np.linalg.norm(self.can2.get_pose().p[0:2] - fp1)),
+        )
+        threshold = 0.04
+        return dis1 < threshold and dis2 < threshold \
+            and self.is_left_gripper_open() and self.right_arm_stationary()

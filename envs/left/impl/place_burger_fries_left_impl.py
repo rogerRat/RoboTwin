@@ -22,8 +22,9 @@ Actors and clearance: tray (static, x in [-0.44,-0.08], y in [-0.16,-0.04],
 Expert sequence: left grasp hamburg, lift z=0.10, place at tray functional
     point zero, release, return home; left grasp frenchfries, place at tray
     functional point one, release, return home.
-Success predicate: call the source task check_success unchanged; record right-arm stationarity separately.
-
+Success predicate: preserve both tray-functional-point containment distances
+    (0.08 m) and the left-open condition; replace the right-gripper condition
+    with right-home immobility.
 Instruction change: {A}=hamburg, {B}=tray, {C}=frenchfries, {a}=left; wording
     says the left arm places the hamburger and the french fries into the tray.
 Pilot evidence: central-cam 30-seed pilot on version 0 0.60 (18/30 success),
@@ -45,7 +46,6 @@ from ..left_task_base import (
 )
 from ..left_task_manifests import get_manifest
 from ...utils import *  # noqa: F401,F403
-from ...place_burger_fries import place_burger_fries
 
 # ---------------------------------------------------------------------------
 # LEGACY_RANDOMIZATION_PARAM
@@ -216,5 +216,15 @@ class PlaceBurgerFriesLeftImpl(LeftTaskBase):
         }
         return self.info
 
-    def check_success(self):
-        return place_burger_fries.check_success(self)
+    def check_success(self) -> bool:
+        dis1 = float(np.linalg.norm(
+            self.tray.get_functional_point(0, "pose").p[0:2]
+            - self.hamburg.get_functional_point(0, "pose").p[0:2]
+        ))
+        dis2 = float(np.linalg.norm(
+            self.tray.get_functional_point(1, "pose").p[0:2]
+            - self.frenchfries.get_functional_point(0, "pose").p[0:2]
+        ))
+        threshold = 0.08
+        return dis1 < threshold and dis2 < threshold and self.is_left_gripper_open() \
+            and self.right_arm_stationary()
