@@ -23,6 +23,9 @@ class DumpBinBigbinCenteredLeft(LeftTaskBase, dump_bin_bigbin):
     move_by_displacement = Base_Task.move_by_displacement
     manifest = _manifest("dump_bin_bigbin", [], min_success_rate=0.10)
 
+    def setup_demo(self, **kwargs):
+        return super().setup_demo(table_xy_bias=[0.3, 0], **kwargs)
+
     def play_once(self):
         arm = ArmTag("left")
         self.move(self.grasp_actor(
