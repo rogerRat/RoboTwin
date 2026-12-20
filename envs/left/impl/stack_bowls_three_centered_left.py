@@ -71,3 +71,22 @@ class StackBowlsThreeCenteredLeft(LeftTaskBase, stack_bowls_three):
         self.prohibited_area.append(target_pose)
         self.bowl1_target_pose = np.array([0, -0.1, 0.76])
         self.quat_of_target_pose =  [0, 0.707, 0.707, 0]
+        bowl_poses = {}
+        for name, actor in (
+            ('bowl1', self.bowl1),
+            ('bowl2', self.bowl2),
+            ('bowl3', self.bowl3),
+        ):
+            pose = actor.get_pose()
+            bowl_poses[name] = {
+                'p': np.asarray(pose.p, dtype=np.float64).round(6).tolist(),
+                'q': np.asarray(pose.q, dtype=np.float64).round(6).tolist(),
+            }
+        self.left50_layout = {
+            'bowl_poses': bowl_poses,
+            'first_target_pose': (
+                np.asarray(self.bowl1_target_pose, dtype=np.float64).tolist()
+                + list(self.quat_of_target_pose)
+            ),
+            'contact_point_id': 2,
+        }
