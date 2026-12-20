@@ -79,9 +79,18 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
             self.plan_success = True
             place_pose[0] += -0.15
             place_pose[2] += 0.15
-            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))
+            # Convert object targets to end-effector poses for the held grasp.
+            recovery_ee_pose = self.get_place_pose(
+                self.object, arm_tag=self.arm_tag, target_pose=place_pose,
+                constrain="align", pre_dis=0.05,
+            )
+            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=recovery_ee_pose))
             place_pose[2] -= 0.05
-            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))
+            recovery_ee_pose = self.get_place_pose(
+                self.object, arm_tag=self.arm_tag, target_pose=place_pose,
+                constrain="align", pre_dis=0.0,
+            )
+            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=recovery_ee_pose))
             self.move(self.open_gripper(arm_tag=self.arm_tag))
         else:
             self.move(self.open_gripper(arm_tag=self.arm_tag))
