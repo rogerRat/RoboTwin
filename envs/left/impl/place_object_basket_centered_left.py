@@ -48,6 +48,22 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
         self.start_height = self.basket.get_pose().p[2]
         self.add_prohibit_area(self.object, padding=0.1)
         self.add_prohibit_area(self.basket, padding=0.05)
+        object_pose = self.object.get_pose()
+        basket_pose = self.basket.get_pose()
+        self.left50_layout = {
+            "object_name": self.object_name,
+            "object_model_id": int(self.object_id),
+            "object_side": int(self.object_side),
+            "object_pose": {
+                "p": np.asarray(object_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(object_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            "basket_model_id": int(self.basket_id),
+            "basket_pose": {
+                "p": np.asarray(basket_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(basket_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+        }
 
     def play_once(self):
         self.move(self.grasp_actor(self.object, arm_tag=self.arm_tag))
@@ -59,8 +75,17 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
         place_pose[3:] = (-1, 0, 0, 0)
         self.move(self.place_actor(self.object, arm_tag=self.arm_tag, target_pose=place_pose,
                                    dis=0.02, is_open=False))
-        self.move(self.open_gripper(arm_tag=self.arm_tag))
-        self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))
+        if not self.plan_success:
+            self.plan_success = True
+            place_pose[0] += -0.15
+            place_pose[2] += 0.15
+            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))
+            place_pose[2] -= 0.05
+            self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))
+            self.move(self.open_gripper(arm_tag=self.arm_tag))
+        else:
+            self.move(self.open_gripper(arm_tag=self.arm_tag))
+            self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))
         self.move(self.back_to_origin(arm_tag=self.arm_tag))
         self.move(self.grasp_actor(self.basket, arm_tag=self.arm_tag, pre_grasp_dis=0.08))
         self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))
