@@ -104,6 +104,13 @@ class PutObjectCabinetCenteredLeft(LeftTaskBase, put_object_cabinet):
         arm_tag = ArmTag('left')
         self.arm_tag = arm_tag
         self.origin_z = self.object.get_pose().p[2]
+
+        # Open the drawer with the left arm before moving the object.
+        self.move(self.grasp_actor(self.cabinet, arm_tag=arm_tag, pre_grasp_dis=0.05))
+        for _ in range(4):
+            self.move(self.move_by_displacement(arm_tag=arm_tag, y=-0.04))
+        self.move(self.open_gripper(arm_tag=arm_tag))
+
         self.move(self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1))
         self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.15))
         target_pose = self.cabinet.get_functional_point(0)

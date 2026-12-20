@@ -63,6 +63,10 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
                 "p": np.asarray(basket_pose.p, dtype=np.float64).round(6).tolist(),
                 "q": np.asarray(basket_pose.q, dtype=np.float64).round(6).tolist(),
             },
+            "functional_points": [
+                np.asarray(self.basket.get_functional_point(i), dtype=np.float64).round(6).tolist()
+                for i in range(2)
+            ],
         }
 
     def play_once(self):
@@ -71,23 +75,27 @@ class PlaceObjectBasketCenteredLeft(LeftTaskBase, place_object_basket):
         f0 = np.array(self.basket.get_functional_point(0))
         f1 = np.array(self.basket.get_functional_point(1))
         object_xy = self.object.get_pose().p[:2]
-        place_pose = f0.copy() if np.linalg.norm(f0[:2] - object_xy) < np.linalg.norm(f1[:2] - object_xy) else f1.copy()
+        if np.linalg.norm(f0[:2] - object_xy) < np.linalg.norm(f1[:2] - object_xy):
+            place_pose = f0.copy()
+            alternate_place_pose = f1.copy()
+        else:
+            place_pose = f1.copy()
+            alternate_place_pose = f0.copy()
         place_pose[3:] = (-1, 0, 0, 0)
+        alternate_place_pose[3:] = (-1, 0, 0, 0)
         self.move(self.place_actor(self.object, arm_tag=self.arm_tag, target_pose=place_pose,
                                    dis=0.02, is_open=False))
         if not self.plan_success:
             self.plan_success = True
-            place_pose[0] += -0.15
-            place_pose[2] += 0.15
-            # Convert object targets to end-effector poses for the held grasp.
+            # Retry the other basket functional point instead of a high target
+            # outside the basket.
             recovery_ee_pose = self.get_place_pose(
-                self.object, arm_tag=self.arm_tag, target_pose=place_pose,
+                self.object, arm_tag=self.arm_tag, target_pose=alternate_place_pose,
                 constrain="align", pre_dis=0.05,
             )
             self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=recovery_ee_pose))
-            place_pose[2] -= 0.05
             recovery_ee_pose = self.get_place_pose(
-                self.object, arm_tag=self.arm_tag, target_pose=place_pose,
+                self.object, arm_tag=self.arm_tag, target_pose=alternate_place_pose,
                 constrain="align", pre_dis=0.0,
             )
             self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=recovery_ee_pose))
