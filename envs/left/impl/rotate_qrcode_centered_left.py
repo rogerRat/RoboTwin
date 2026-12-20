@@ -45,3 +45,12 @@ class RotateQrcodeCenteredLeft(LeftTaskBase, rotate_qrcode):
 
         self.add_prohibit_area(self.qrcode, padding=0.12)
         self.target_pose = [0.0, -0.15, 0.74 + self.table_z_bias, 1, 0, 0, 0]
+        qrcode_current_pose = self.qrcode.get_pose()
+        self.left50_layout = {
+            "model_id": int(self.model_id),
+            "qrcode_pose": {
+                "p": np.asarray(qrcode_current_pose.p, dtype=np.float64).round(6).tolist(),
+                "q": np.asarray(qrcode_current_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            "target_pose": np.asarray(self.target_pose, dtype=np.float64).round(6).tolist(),
+        }
