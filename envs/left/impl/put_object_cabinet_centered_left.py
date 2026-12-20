@@ -82,6 +82,23 @@ class PutObjectCabinetCenteredLeft(LeftTaskBase, put_object_cabinet):
         self.add_prohibit_area(self.object, padding=0.01)
         self.add_prohibit_area(self.cabinet, padding=0.01)
         self.prohibited_area.append([-0.15, -0.3, 0.15, 0.3])
+        cabinet_pose = self.cabinet.get_pose()
+        object_pose = self.object.get_pose()
+        target_pose = self.cabinet.get_functional_point(0)
+        self.left50_layout = {
+            'object_model_name': str(self.selected_modelname),
+            'object_model_id': int(self.selected_model_id),
+            'object_side': int(self.object_side),
+            'object_pose': {
+                'p': np.asarray(object_pose.p, dtype=np.float64).round(6).tolist(),
+                'q': np.asarray(object_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            'cabinet_pose': {
+                'p': np.asarray(cabinet_pose.p, dtype=np.float64).round(6).tolist(),
+                'q': np.asarray(cabinet_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            'target_pose': np.asarray(target_pose, dtype=np.float64).round(6).tolist(),
+        }
 
     def play_once(self):
         arm_tag = ArmTag('left')
