@@ -51,6 +51,19 @@ class PlaceShoeCenteredLeft(LeftTaskBase, place_shoe):
         )
         self.prohibited_area.append([-0.2, -0.15, 0.2, -0.01])
         self.add_prohibit_area(self.shoe, padding=0.1)
+        shoe_pose = self.shoe.get_pose()
+        target_pose = self.target_block.get_pose()
+        self.left50_layout = {
+            'shoe_model_id': int(self.shoe_id),
+            'shoe_pose': {
+                'p': np.asarray(shoe_pose.p, dtype=np.float64).round(6).tolist(),
+                'q': np.asarray(shoe_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+            'target_block_pose': {
+                'p': np.asarray(target_pose.p, dtype=np.float64).round(6).tolist(),
+                'q': np.asarray(target_pose.q, dtype=np.float64).round(6).tolist(),
+            },
+        }
 
     def play_once(self):
         shoe_pose = self.shoe.get_pose().p
