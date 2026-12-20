@@ -19,7 +19,7 @@ class StackBowlsThreeCenteredLeft(LeftTaskBase, stack_bowls_three):
         arm_tag = ArmTag('left')
         self.move(self.grasp_actor(actor, arm_tag=arm_tag, contact_point_id=[0, 2][int(arm_tag == 'left')], pre_grasp_dis=0.1))
         self.move(self.move_by_displacement(arm_tag, z=0.1))
-        self.move(self.place_actor(actor, target_pose=target_pose.tolist() + self.quat_of_target_pose, arm_tag=arm_tag, functional_point_id=0, pre_dis=0.09, dis=0, constrain='align'))
+        self.move(self.place_actor(actor, target_pose=target_pose.tolist() + self.quat_of_target_pose, arm_tag=arm_tag, functional_point_id=0, pre_dis=0.03, dis=0, constrain='align'))
         self.move(self.move_by_displacement(arm_tag, z=0.09))
         self.las_arm = arm_tag
         return arm_tag
